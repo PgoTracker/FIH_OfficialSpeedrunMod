@@ -10,10 +10,28 @@ using System.IO;
 
 namespace OfficialSpeedrunMod
 {
-    [BepInPlugin("com.flippingishard.officialspeedrunmod", "FIH Official Speedrun Mod", "1.2.0")]
+    [BepInPlugin("com.flippingishard.officialspeedrunmod", "FIH Official Speedrun Mod", "1.2.1")]
     public class SpeedrunPlugin : BasePlugin
     {
         internal static ManualLogSource Logger { get; private set; }
+
+        private UnityEngine.GameObject _host;
+
+        public override bool Unload()
+        {
+            if (_host != null)
+            {
+                _host.SetActive(false);
+                UnityEngine.Object.DestroyImmediate(_host);
+                _host = null;
+            }
+            new HarmonyLib.Harmony("com.flippingishard.officialspeedrunmod").UnpatchSelf();
+            PhoneApp.Shutdown();
+            PhoneIcons.Shutdown();
+            Watermark.Shutdown();
+            AchievementBlocker.Shutdown();
+            return true;
+        }
 
         public override void Load()
         {
@@ -28,7 +46,7 @@ namespace OfficialSpeedrunMod
 
                 ClassInjector.RegisterTypeInIl2Cpp<SpeedrunBehaviour>();
 
-                var go = new GameObject("OfficialSpeedrunMod");
+                var go = _host = new GameObject("OfficialSpeedrunMod");
                 GameObject.DontDestroyOnLoad(go);
                 go.AddComponent<SpeedrunBehaviour>();
 

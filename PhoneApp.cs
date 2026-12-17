@@ -71,6 +71,35 @@ namespace OfficialSpeedrunMod
 
         public static bool IsOpen => PlayerRef.LocalPlayer?.PlayerPhoneOs?.IsPhoneOsActive ?? false;
 
+        private static PhoneOsListItemBase _entry;
+        private static readonly List<GameObject> _owned = new List<GameObject>();
+
+        internal static void Shutdown()
+        {
+            CancelCapture();
+            if (_canvas != null)
+            {
+                var main = _canvas.firstScreen?.TryCast<PhoneOsScreenListBase>();
+                if (_entry != null && main != null) main.items.Remove(_entry);
+                foreach (var screen in _sections.Values)
+                    if (screen != null) _canvas.allScreens.Remove(screen);
+                if (_menu != null) _canvas.allScreens.Remove(_menu);
+                if (main != null && _entry != null) main.Init(_canvas);
+            }
+            foreach (var go in _owned)
+                if (go != null) Object.DestroyImmediate(go);
+            _owned.Clear();
+            if (_rowTemplate != null) Object.DestroyImmediate(_rowTemplate);
+            if (_separatorTemplate != null) Object.DestroyImmediate(_separatorTemplate);
+            _rowTemplate = _separatorTemplate = null;
+            _entry = null;
+            _menu = null;
+            _canvas = null;
+            _builtFor = IntPtr.Zero;
+            _sections.Clear();
+            _sectionRows.Clear();
+        }
+
         public static void Update()
         {
             var phone = PlayerRef.LocalPlayer?.PlayerPhoneOs;
@@ -133,6 +162,8 @@ namespace OfficialSpeedrunMod
                 entry.openScreenOnClick = _menu;
                 entry.OnItemClicked = Safe("opening the app", () => TeleportTargets.Refresh(force: true));
                 int at = main.items.IndexOf(statsEntry);
+                _entry = entry;
+                _owned.AddRange(created);
                 main.items.Insert(at + 1, entry);
                 // Again, so its scroll bar is sized for one more entry.
                 main.Init(canvas);

@@ -21,6 +21,14 @@ namespace OfficialSpeedrunMod
         private static float _nextSearch;
         private static bool _loggedBlock;
 
+        internal static void Shutdown()
+        {
+            // Let the game recompute achievement eligibility when the world changes.
+            _manager = null;
+            _nextSearch = 0;
+            _loggedBlock = false;
+        }
+
         public static void Update()
         {
             if (_manager == null)

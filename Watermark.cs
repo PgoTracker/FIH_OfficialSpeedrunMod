@@ -24,6 +24,13 @@ namespace OfficialSpeedrunMod
         private static GameObject _root;
         private static float _nextAttempt;
 
+        internal static void Shutdown()
+        {
+            if (_root != null) Object.DestroyImmediate(_root);
+            _root = null;
+            _nextAttempt = 0;
+        }
+
         public static void Update()
         {
             var player = PlayerRef.LocalPlayer;

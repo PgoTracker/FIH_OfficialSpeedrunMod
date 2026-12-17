@@ -100,6 +100,20 @@ namespace OfficialSpeedrunMod
 
         // Plays the flipbook once each time its entry comes on screen, then holds the last
         // drawing. The drawings not made yet (see Book) are made here, one per frame.
+        internal static void Shutdown()
+        {
+            _icons.Clear();
+            foreach (var book in _books.Values)
+                foreach (var sprite in book.Sprites)
+                {
+                    if (sprite == null) continue;
+                    var texture = sprite.texture;
+                    UnityEngine.Object.Destroy(sprite);
+                    if (texture != null) UnityEngine.Object.Destroy(texture);
+                }
+            _books.Clear();
+        }
+
         public static void Update()
         {
             DrawNext();
